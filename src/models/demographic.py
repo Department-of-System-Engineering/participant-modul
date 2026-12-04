@@ -2,10 +2,10 @@ from pydantic import BaseModel, Field
 from uuid import UUID, uuid4
 from datetime import datetime
 from typing import Optional
-from enum import Enum
+from enum import StrEnum
 
 # Enums
-class LanguageOccasion(str, Enum):
+class OccasionLanguage(StrEnum):
     """
     Supported languages for participant-facing screens.
     - EN: English
@@ -14,16 +14,16 @@ class LanguageOccasion(str, Enum):
     EN = "en"
     HU = "hu"
 
-class StatusOccasion(str, Enum):
+class StatusOccasion(StrEnum):
     """
     Lifecycle status of a demographic data collection.
     - in_progress: the participant has not yet completed the form
     - completed: the participant has submitted their demographic data
     """
-    in_progress = "in_progress"
-    completed = "completed"
+    In_progress = "in_progress"
+    Completed = "completed"
 
-class SexAllocation(str, Enum):
+class SexAllocation(StrEnum):
     """
     Biological sex of the participant.
     - male: m
@@ -46,7 +46,7 @@ class StartDemographicsRequest(BaseModel):
     participant_pseudonym: str
     session_ref: str
     group_ref: str
-    language: LanguageOccasion
+    language: OccasionLanguage
 
 
 # --- Response models (returned by the backend) ---
@@ -71,8 +71,8 @@ class Demographic(BaseModel):
     participant_pseudonym: str
     session_ref: str
     group_ref: str
-    language: LanguageOccasion
-    status: StatusOccasion = Field(default=StatusOccasion.in_progress)
+    language: OccasionLanguage
+    status: StatusOccasion = Field(default=StatusOccasion.In_progress)
     age: Optional[int] = None
     sex: Optional[SexAllocation] = None
     occupation: Optional[str] = None

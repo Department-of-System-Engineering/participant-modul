@@ -20,9 +20,7 @@ def test_get_demographic_by_id_not_found(client, mock_db):
     assert response.status_code == 404
 
 def test_start_demographics(client, mock_db):
-    mock_db.fetchone.return_value = {
-        "id": "d5e0c3b2-8a41-4f6e-9d27-1c5b0a7e3f98"
-    }
+    mock_db.fetchone.return_value = {"id": "d5e0c3b2-8a41-4f6e-9d27-1c5b0a7e3f98"}
     response = client.post("/demographics/", json={
         "participant_pseudonym": "teszt-alma-korte",
         "session_ref": "S-001",

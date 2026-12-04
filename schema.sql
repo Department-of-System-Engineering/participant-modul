@@ -7,7 +7,7 @@
 -- Each participant is identified by a unique pseudonym shared across all three modules.
 -- A participant is registered automatically on their first demographic data collection.
 CREATE TABLE participants (
-    participant_pseudonym VARCHAR(225) PRIMARY KEY,  -- Unique identifier shared across modules
+    participant_pseudonym VARCHAR(255) PRIMARY KEY,  -- Unique identifier shared across modules
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
@@ -33,7 +33,7 @@ CREATE TABLE demographics (
     group_ref VARCHAR(255) NOT NULL,     -- The ethics approval number; used to filter by experiment
     language VARCHAR(5) NOT NULL CHECK(language IN ('en', 'hu')),
     status VARCHAR(20) NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
-    age INTEGER,                         -- NULL until the participant completes the form
+    age INTEGER CHECK (age >= 0),                         -- NULL until the participant completes the form
     sex VARCHAR(1) CHECK (sex IN ('m', 'f')),
     occupation VARCHAR(255),
     major VARCHAR(255),

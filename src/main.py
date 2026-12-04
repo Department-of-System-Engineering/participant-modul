@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from database import init_db, close_db
-from routers import demographics
+from src.database import init_db, close_db
+from src.routers import demographics
 
 
 @asynccontextmanager
@@ -22,16 +22,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Participant modul API",
+    title="Participant module API",
     lifespan=lifespan
 )
 
-# Allow requests from the Experiment module backend
-# allow_origins=["*"] is used here since the Experiment module's
-# IP address may vary in different environments
+# Allow requests only from the Experiment module backend.
+# The Participant module is not called directly by the frontend.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -42,7 +41,7 @@ app.include_router(demographics.router)  # /demographics
 
 
 @app.get("/health")
-async def health():
+def health() -> dict[str, str]:
     """
     Health check endpoint.
     Returns a simple status message to confirm the API is running.

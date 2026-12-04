@@ -32,8 +32,9 @@ services:
       POSTGRES_DB: participant_modul
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_HOST: participant-db # Docker service name, not localhost
+      POSTGRES_HOST: participant-db
       POSTGRES_PORT: 5432
+      BASE_URL: http://localhost:8090
 
 networks:
   shared-network:
