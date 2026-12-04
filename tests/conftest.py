@@ -3,31 +3,29 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 from src.main import app
+from src.database import get_db
+
 
 @pytest.fixture
 def mock_db():
     """
-    Mocks the database connection via FastAPI dependency injection.
-    Overrides get_db_dependency in the demographics router.
+    Mocks the database session via FastAPI dependency injection.
+    Overrides get_db in the database module.
     """
-    mock_conn = MagicMock()
-    mock_cursor = MagicMock()
-    mock_conn.cursor.return_value.__enter__ = MagicMock(return_value=mock_cursor)
-    mock_conn.cursor.return_value.__exit__ = MagicMock(return_value=False)
+    mock_session = MagicMock()
 
     def override_get_db():
-        yield mock_conn
+        yield mock_session
 
-    from src.main import app
-    from src.routers.demographics import get_db_dependency
-    app.dependency_overrides[get_db_dependency] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
-    yield mock_cursor
+    yield mock_session
 
     app.dependency_overrides.clear()
+
 
 @pytest.fixture
 def client():

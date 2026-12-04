@@ -1,54 +1,35 @@
-import psycopg2
-import psycopg2.extras
-from contextlib import contextmanager
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 import os
 
-async def init_db():
-    """
-    Called on application startup in FastAPI lifespan.
-    No connection pool initialization is needed with psycopg2,
-    as each request opens and closes its own connection.
-    """
-    pass
+# Database connection URL read from environment variable.
+# Falls back to the Docker service name (participant-db) for local development.
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg2://postgres:postgres@participant-db:5432/participant_modul"
+)
 
-async def close_db():
-    """
-    Called on application shutdown in FastAPI lifespan.
-    No cleanup is needed since connections are closed after each request.
-    """
-    pass
+# SQLAlchemy engine — manages the connection pool to the database.
+engine = create_engine(DATABASE_URL)
 
-@contextmanager
+# Session factory — creates new sessions for each request.
+# autocommit=False: changes must be committed explicitly.
+# autoflush=False: changes are not flushed to the database before queries automatically.
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Base class for all ORM models.
+# Each model that inherits from Base will be mapped to a database table.
+Base = declarative_base()
+
+
 def get_db():
     """
-    Context manager that provides a database connection.
-
-    Usage:
-        with get_db() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT * FROM demographics")
-
-    - Automatically COMMITs on success
-    - ROLLBACKs and re-raises the exception on error
-    - Always closes the connection in the finally block
-
-    Returns:
-        psycopg2 connection with RealDictCursor,
-        which returns rows as dictionaries instead of tuples
+    FastAPI dependency that provides a database session per request.
+    The session is always closed after the request, even if an error occurs.
+    Used via dependency injection: db: Annotated[Session, Depends(get_db)]
     """
-    conn = psycopg2.connect(
-        database=os.getenv("POSTGRES_DB", "participant_modul"),
-        user=os.getenv("POSTGRES_USER", "postgres"),
-        password=os.getenv("POSTGRES_PASSWORD", "postgres"),
-        host=os.getenv("POSTGRES_HOST", "participant-db"),
-        port=os.getenv("POSTGRES_PORT", "5432"),
-        cursor_factory=psycopg2.extras.RealDictCursor
-    )
+    db = SessionLocal()
     try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
+        yield db
     finally:
-        conn.close()
+        db.close()

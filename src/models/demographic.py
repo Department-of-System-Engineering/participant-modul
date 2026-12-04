@@ -1,8 +1,12 @@
 from pydantic import BaseModel, Field
-from uuid import UUID, uuid4
+from uuid import UUID
 from datetime import datetime
 from typing import Optional
 from enum import StrEnum
+from sqlalchemy import Column, Text, Integer, DateTime, func
+from sqlalchemy.dialects.postgresql import UUID as SAUUID
+from sqlalchemy import text
+from src.database import Base
 
 # Enums
 class OccasionLanguage(StrEnum):
@@ -31,6 +35,43 @@ class SexAllocation(StrEnum):
     """
     male = "m"
     female = "f"
+
+
+# --- ORM models (SQLAlchemy) ---
+class ParticipantORM(Base):
+    """
+    Maps to the participants table.
+    A participant is registered automatically on their first demographic data collection.
+    participant_pseudonym is the unique identifier shared across all three modules.
+    """
+    __tablename__ = "participants"
+
+    participant_pseudonym = Column(Text, primary_key=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class DemographicORM(Base):
+    """
+    Maps to the demographics table.
+    Stores the demographic data collected from participants.
+    Each row represents one demographic data collection for one participant in one session.
+    age, sex, occupation and major are filled in by the participant via the display_url form.
+    """
+    __tablename__ = "demographics"
+
+    id = Column(SAUUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    api_key_id = Column(SAUUID(as_uuid=True))
+    participant_pseudonym = Column(Text, nullable=False)
+    session_ref = Column(Text, nullable=False)
+    group_ref = Column(Text, nullable=False)
+    language = Column(Text, nullable=False)
+    status = Column(Text, nullable=False, server_default="in_progress")
+    age = Column(Integer)
+    sex = Column(Text)
+    occupation = Column(Text)
+    major = Column(Text)
+    started_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    completed_at = Column(DateTime(timezone=True))
 
 
 # --- Request models (sent by the Experiment module) ---
@@ -80,6 +121,8 @@ class Demographic(BaseModel):
     started_at: datetime
     completed_at: Optional[datetime] = None
     api_key_id: Optional[UUID] = None
+    class Config:
+        from_attributes = True
 
 class StartDemographicsResult(BaseModel):
     """
