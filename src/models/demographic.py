@@ -89,6 +89,12 @@ class StartDemographicsRequest(BaseModel):
     group_ref: str
     language: OccasionLanguage
 
+class CompleteRequest(BaseModel):
+    age: int
+    sex: SexAllocation
+    occupation: Optional[str] = None
+    major: Optional[str] = None
+
 
 # --- Response models (returned by the backend) ---
 class DemographicData(BaseModel):
