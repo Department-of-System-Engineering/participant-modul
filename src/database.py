@@ -1,16 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-import os
-
-# Database connection URL read from environment variable.
-# Falls back to the Docker service name (participant-db) for local development.
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg2://postgres:postgres@participant-db:5432/participant_modul"
-)
+from src.config import settings
 
 # SQLAlchemy engine — manages the connection pool to the database.
-engine = create_engine(DATABASE_URL)
+engine = create_engine(settings.database_url)
 
 # Session factory — creates new sessions for each request.
 # autocommit=False: changes must be committed explicitly.

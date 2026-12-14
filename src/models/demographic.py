@@ -24,8 +24,8 @@ class StatusOccasion(StrEnum):
     - in_progress: the participant has not yet completed the form
     - completed: the participant has submitted their demographic data
     """
-    In_progress = "in_progress"
-    Completed = "completed"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
 
 class SexAllocation(StrEnum):
     """
@@ -33,8 +33,8 @@ class SexAllocation(StrEnum):
     - male: m
     - female: f
     """
-    male = "m"
-    female = "f"
+    MALE = "m"
+    FEMALE = "f"
 
 
 # --- ORM models (SQLAlchemy) ---
@@ -119,7 +119,7 @@ class Demographic(BaseModel):
     session_ref: str
     group_ref: str
     language: OccasionLanguage
-    status: StatusOccasion = Field(default=StatusOccasion.In_progress)
+    status: StatusOccasion = Field(default=StatusOccasion.IN_PROGRESS)
     age: Optional[int] = None
     sex: Optional[SexAllocation] = None
     occupation: Optional[str] = None
