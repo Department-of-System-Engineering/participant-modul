@@ -6,3 +6,4 @@ pydantic         # Data validation and serialization for request/response models
 pytest           # Test framework
 pytest-asyncio   # Async test support
 httpx            # HTTP client used by FastAPI TestClient
+pydantic-settings

@@ -27,8 +27,8 @@ base_url = os.getenv("BASE_URL", "http://localhost:8090")
 
 DbSession = Annotated[Session, Depends(get_db)]
 
-@router.get("/{demographic_id}", response_model=Demographic, responses={status.HTTP_404_NOT_FOUND: {"description": "Demographic not found"}})
-def get_demographic_by_id(demographic_id: UUID, db: DbSession):
+@router.get("/{demographic_id}", responses={status.HTTP_404_NOT_FOUND: {"description": "Demographic not found"}})
+def get_demographic_by_id(demographic_id: UUID, db: DbSession) -> Demographic:
     """
     Returns a single demographic record by its UUID.
     Raises 404 if the record does not exist.
@@ -39,8 +39,8 @@ def get_demographic_by_id(demographic_id: UUID, db: DbSession):
     return row
 
 
-@router.get("/", response_model=DemographicsListResponse ,status_code=status.HTTP_200_OK)
-def list_demographics_by_group(group_ref: str, db: DbSession):
+@router.get("/", status_code=status.HTTP_200_OK)
+def list_demographics_by_group(group_ref: str, db: DbSession) -> DemographicsListResponse:
     """
     Returns all demographic records for a given group_ref.
     The group_ref corresponds to the ethics approval number of an experiment.
@@ -53,8 +53,8 @@ def list_demographics_by_group(group_ref: str, db: DbSession):
     )
 
 
-@router.post("/", response_model=StartDemographicsResult, status_code=status.HTTP_201_CREATED)
-def start_demographics(data: StartDemographicsRequest, db: DbSession):
+@router.post("/", status_code=status.HTTP_201_CREATED)
+def start_demographics(data: StartDemographicsRequest, db: DbSession) -> StartDemographicsResult:
     """
     Starts a new demographic data collection for a participant.
     Called by the Experiment module after the participant confirms paper consent.
@@ -87,8 +87,8 @@ def start_demographics(data: StartDemographicsRequest, db: DbSession):
         display_url=display_url
     )
 
-@pages_router.get("/d/{demographic_id}", response_class=HTMLResponse, include_in_schema=False, responses={status.HTTP_404_NOT_FOUND: {"description": "Not found"}})
-def demographics_form(demographic_id: UUID, db: DbSession, request: Request):
+@pages_router.get("/d/{demographic_id}", include_in_schema=False, responses={status.HTTP_404_NOT_FOUND: {"description": "Not found"}})
+def demographics_form(demographic_id: UUID, db: DbSession, request: Request) -> HTMLResponse:
     """
     Participant-facing form for filling in demographic data.
     """
@@ -114,8 +114,8 @@ def demographics_form(demographic_id: UUID, db: DbSession, request: Request):
         },
     )
 
-@pages_router.post("/demographics/{demographic_id}/complete", response_model=dict[str, str], status_code=status.HTTP_200_OK)
-def complete_demographics(demographic_id: UUID, data: CompleteRequest, db: DbSession):
+@pages_router.post("/demographics/{demographic_id}/complete", status_code=status.HTTP_200_OK)
+def complete_demographics(demographic_id: UUID, data: CompleteRequest, db: DbSession) -> dict[str, str]:
     """
     Completes a demographic data collection by saving the participant's data
     and setting the status to completed.
